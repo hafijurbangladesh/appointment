@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Book an Appointment</h1>
+  <p class="text-slate-500 text-sm mt-1">Select a staff member and date to see available slots.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Step 1: Select Staff & Date -->
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm lg:col-span-1">
+    <h2 class="font-semibold text-slate-700 mb-4">1. Select Staff &amp; Date</h2>
+    <form method="get" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Staff Member</label>
+        <select name="staff" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="">-- Select Staff --</option>
+          {% for s in staff_list %}
+            <option value="{{ s.pk }}" {% if selected_staff_id == s.pk|stringformat:"s" %}selected{% endif %}>
+              {{ s.get_full_name|default:s.username }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Date</label>
+        <input type="date" name="date" value="{{ selected_date }}"
+          class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+      <button type="submit" class="w-full bg-slate-700 hover:bg-slate-800 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+        Find Slots
+      </button>
+    </form>
+  </div>
+
+  <!-- Step 2: Book Slot -->
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm lg:col-span-2">
+    <h2 class="font-semibold text-slate-700 mb-4">2. Choose a Time Slot &amp; Confirm</h2>
+
+    {% if slots %}
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="staff" value="{{ selected_staff_id }}" />
+        <input type="hidden" name="date" value="{{ selected_date }}" />
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">Available Slots for {{ selected_staff.get_full_name|default:selected_staff.username }} on {{ selected_date }}</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {% for slot in slots %}
+              <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-lg cursor-pointer hover:border-blue-400 hover:bg-blue-50 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 transition-colors">
+                <input type="radio" name="time_slot" value="{{ slot.pk }}" class="text-blue-600" required />
+                <span class="text-sm text-slate-700">{{ slot.start_time|time:"g:i A" }}–{{ slot.end_time|time:"g:i A" }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Note <span class="text-slate-400">(optional)</span></label>
+          <textarea name="note" rows="3" placeholder="Any additional information..."
+            class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg text-sm transition-colors">
+          Confirm Booking
+        </button>
+      </form>
+
+    {% elif selected_staff_id and selected_date %}
+      <div class="text-center py-12">
+        <p class="text-slate-500">No available slots for the selected date and staff member.</p>
+        <p class="text-slate-400 text-sm mt-1">Try a different date.</p>
+      </div>
+    {% else %}
+      <div class="text-center py-12">
+        <p class="text-slate-400">Select a staff member and date to see available time slots.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">Staff Dashboard</h1>
+  <p class="text-slate-500 text-sm mt-1">{{ today|date:"l, F j, Y" }}</p>
+</div>
+
+<!-- Today's Stats -->
+<div class="mb-2">
+  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Today — {{ today|date:"M j, Y" }}</p>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total</p>
+    <p class="text-3xl font-bold text-slate-800 mt-1">{{ today_stats.total }}</p>
+    <p class="text-xs text-slate-400 mt-1">appointments today</p>
+  </div>
+  <div class="bg-white rounded-xl border border-yellow-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-yellow-600 uppercase tracking-wide">Pending</p>
+    <p class="text-3xl font-bold text-yellow-500 mt-1">{{ today_stats.pending }}</p>
+    <p class="text-xs text-slate-400 mt-1">awaiting confirmation</p>
+  </div>
+  <div class="bg-white rounded-xl border border-green-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-green-600 uppercase tracking-wide">Confirmed</p>
+    <p class="text-3xl font-bold text-green-500 mt-1">{{ today_stats.confirmed }}</p>
+    <p class="text-xs text-slate-400 mt-1">confirmed today</p>
+  </div>
+  <div class="bg-white rounded-xl border border-blue-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-blue-600 uppercase tracking-wide">Completed</p>
+    <p class="text-3xl font-bold text-blue-500 mt-1">{{ today_stats.completed }}</p>
+    <p class="text-xs text-slate-400 mt-1">done today</p>
+  </div>
+</div>
+
+<!-- Overall Stats (up to today) -->
+<div class="mb-2">
+  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">All Time — up to today</p>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+    <p class="text-xs font-medium text-slate-500 uppercase tracking-wide">Total</p>
+    <p class="text-3xl font-bold text-slate-800 mt-1">{{ overall.total }}</p>
+    <p class="text-xs text-slate-400 mt-1">all appointments</p>
+  </div>
+  <div class="bg-white rounded-xl border border-yellow-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-yellow-600 uppercase tracking-wide">Pending</p>
+    <p class="text-3xl font-bold text-yellow-500 mt-1">{{ overall.pending }}</p>
+    <p class="text-xs text-slate-400 mt-1">not yet actioned</p>
+  </div>
+  <div class="bg-white rounded-xl border border-green-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-green-600 uppercase tracking-wide">Confirmed</p>
+    <p class="text-3xl font-bold text-green-500 mt-1">{{ overall.confirmed }}</p>
+    <p class="text-xs text-slate-400 mt-1">confirmed total</p>
+  </div>
+  <div class="bg-white rounded-xl border border-blue-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-blue-600 uppercase tracking-wide">Completed</p>
+    <p class="text-3xl font-bold text-blue-500 mt-1">{{ overall.completed }}</p>
+    <p class="text-xs text-slate-400 mt-1">successfully done</p>
+  </div>
+  <div class="bg-white rounded-xl border border-red-100 p-4 shadow-sm">
+    <p class="text-xs font-medium text-red-500 uppercase tracking-wide">Cancelled</p>
+    <p class="text-3xl font-bold text-red-400 mt-1">{{ overall.cancelled }}</p>
+    <p class="text-xs text-slate-400 mt-1">cancelled total</p>
+  </div>
+</div>
+
+<!-- Today's Appointments + Upcoming -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <h2 class="font-semibold text-slate-700 mb-4">Today's Schedule</h2>
+    {% if today_appts %}
+      <div class="space-y-3">
+        {% for appt in today_appts %}
+          <div class="flex items-center justify-between p-3 rounded-lg border border-slate-100 bg-slate-50">
+            <div>
+              <p class="text-sm font-medium text-slate-800">{{ appt.client.get_full_name|default:appt.client.username }}</p>
+              <p class="text-xs text-slate-500 mt-0.5">{{ appt.time_slot.start_time|time:"g:i A" }}–{{ appt.time_slot.end_time|time:"g:i A" }}</p>
+              {% if appt.note %}<p class="text-xs text-slate-400 mt-0.5 italic">{{ appt.note|truncatechars:60 }}</p>{% endif %}
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium
+              {% if appt.status == 'pending' %}bg-yellow-100 text-yellow-700
+              {% elif appt.status == 'confirmed' %}bg-green-100 text-green-700
+              {% elif appt.status == 'completed' %}bg-blue-100 text-blue-700
+              {% else %}bg-red-100 text-red-700{% endif %}">
+              {{ appt.get_status_display }}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-slate-400 text-sm">No appointments scheduled for today.</p>
+    {% endif %}
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-slate-700">Upcoming</h2>
+      <a href="{% url 'staff_appointments' %}" class="text-xs text-blue-600 hover:underline">View all</a>
+    </div>
+    {% if upcoming %}
+      <div class="space-y-2">
+        {% for appt in upcoming %}
+          <div class="flex items-start justify-between py-2 border-b border-slate-100 last:border-0">
+            <div>
+              <p class="text-sm text-slate-800">{{ appt.client.get_full_name|default:appt.client.username }}</p>
+              <p class="text-xs text-slate-500">{{ appt.time_slot.date|date:"M j" }} · {{ appt.time_slot.start_time|time:"g:i A" }}</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium
+              {% if appt.status == 'pending' %}bg-yellow-100 text-yellow-700
+              {% else %}bg-green-100 text-green-700{% endif %}">
+              {{ appt.get_status_display }}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-slate-400 text-sm">No upcoming appointments.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

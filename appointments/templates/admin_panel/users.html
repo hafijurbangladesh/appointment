@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-800">Users</h1>
+    <p class="text-slate-500 text-sm mt-1">{{ users.count }} user{{ users.count|pluralize }} total</p>
+  </div>
+  <div class="flex gap-2">
+    <a href="{% url 'admin_create_staff' %}" class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">+ Add Staff</a>
+    <a href="{% url 'admin_create_client' %}" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">+ Add Client</a>
+  </div>
+</div>
+
+<!-- Role Filter -->
+<div class="flex gap-2 mb-4">
+  <a href="{% url 'admin_users' %}" class="text-sm px-3 py-1.5 rounded-lg font-medium {% if not role_filter %}bg-slate-800 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">All</a>
+  <a href="{% url 'admin_users' %}?role=admin" class="text-sm px-3 py-1.5 rounded-lg font-medium {% if role_filter == 'admin' %}bg-purple-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Admins</a>
+  <a href="{% url 'admin_users' %}?role=staff" class="text-sm px-3 py-1.5 rounded-lg font-medium {% if role_filter == 'staff' %}bg-green-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Staff</a>
+  <a href="{% url 'admin_users' %}?role=client" class="text-sm px-3 py-1.5 rounded-lg font-medium {% if role_filter == 'client' %}bg-blue-600 text-white{% else %}bg-white border border-slate-200 text-slate-600 hover:bg-slate-50{% endif %}">Clients</a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  {% if users %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Name</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Username</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Email</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Role</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Active</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for u in users %}
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 font-medium text-slate-800">{{ u.get_full_name|default:"—" }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ u.username }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ u.email|default:"—" }}</td>
+              <td class="px-4 py-3">
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                  {% if u.role == 'admin' %}bg-purple-100 text-purple-700
+                  {% elif u.role == 'staff' %}bg-green-100 text-green-700
+                  {% else %}bg-blue-100 text-blue-700{% endif %}">
+                  {{ u.get_role_display }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                {% if u.is_active %}
+                  <span class="text-xs text-green-600 font-medium">Yes</span>
+                {% else %}
+                  <span class="text-xs text-red-500 font-medium">No</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <a href="{% url 'admin_edit_user' u.pk %}" class="text-xs text-blue-600 hover:underline font-medium">Edit</a>
+                  {% if u != request.user %}
+                    <form method="post" action="{% url 'admin_delete_user' u.pk %}" onsubmit="return confirm('Delete user {{ u.username }}?')">
+                      {% csrf_token %}
+                      <button type="submit" class="text-xs text-red-500 hover:underline font-medium">Delete</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-16 text-slate-400 text-sm">No users found.</div>
+  {% endif %}
+</div>
+{% endblock %}

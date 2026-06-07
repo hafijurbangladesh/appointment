@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Appointment System{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  {% if user.is_authenticated %}
+  <nav class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-6">
+          <span class="font-semibold text-blue-600 text-lg tracking-tight">AppointmentSys</span>
+          <div class="hidden md:flex items-center gap-1">
+            {% if user.role == 'client' %}
+              <a href="{% url 'client_dashboard' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'client_dashboard' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Dashboard</a>
+              <a href="{% url 'client_book' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'client_book' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Book</a>
+              <a href="{% url 'client_appointments' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'client_appointments' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">My Appointments</a>
+            {% elif user.role == 'staff' %}
+              <a href="{% url 'staff_dashboard' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'staff_dashboard' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Dashboard</a>
+              <a href="{% url 'staff_appointments' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'staff_appointments' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Appointments</a>
+            {% elif user.role == 'admin' %}
+              <a href="{% url 'admin_dashboard' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'admin_dashboard' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Dashboard</a>
+              <a href="{% url 'admin_users' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'admin_users' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Users</a>
+              <a href="{% url 'admin_appointments' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'admin_appointments' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Appointments</a>
+              <a href="{% url 'admin_timeslots' %}" class="px-3 py-2 rounded text-sm font-medium {% if request.resolver_match.url_name == 'admin_timeslots' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-100{% endif %}">Time Slots</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-slate-500 hidden sm:block">{{ user.get_full_name|default:user.username }}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-medium
+            {% if user.role == 'admin' %}bg-purple-100 text-purple-700
+            {% elif user.role == 'staff' %}bg-green-100 text-green-700
+            {% else %}bg-blue-100 text-blue-700{% endif %}">
+            {{ user.get_role_display }}
+          </span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-slate-500 hover:text-red-500 px-2 py-1 rounded hover:bg-red-50 transition-colors">Logout</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+    {% if messages %}
+      <div class="mb-6 space-y-2">
+        {% for message in messages %}
+          <div class="px-4 py-3 rounded-lg text-sm font-medium
+            {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200
+            {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
+            {% else %}bg-blue-50 text-blue-800 border border-blue-200{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    Appointment Management System
+  </footer>
+</body>
+</html>

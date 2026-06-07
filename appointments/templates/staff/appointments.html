@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments — Staff{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-slate-800">All Appointments</h1>
+  <p class="text-slate-500 text-sm mt-1">Manage and update your appointment statuses.</p>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  {% if appointments %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Client</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Date</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Time</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Note</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Status</th>
+            <th class="text-left px-4 py-3 font-medium text-slate-500">Update</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for appt in appointments %}
+            <tr class="hover:bg-slate-50 {% if appt.time_slot.date < today %}opacity-60{% endif %}">
+              <td class="px-4 py-3 font-medium text-slate-800">{{ appt.client.get_full_name|default:appt.client.username }}</td>
+              <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ appt.time_slot.date|date:"M j, Y" }}</td>
+              <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ appt.time_slot.start_time|time:"g:i A" }}–{{ appt.time_slot.end_time|time:"g:i A" }}</td>
+              <td class="px-4 py-3 text-slate-500 max-w-[140px] truncate">{{ appt.note|default:"—" }}</td>
+              <td class="px-4 py-3">
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                  {% if appt.status == 'pending' %}bg-yellow-100 text-yellow-700
+                  {% elif appt.status == 'confirmed' %}bg-green-100 text-green-700
+                  {% elif appt.status == 'completed' %}bg-blue-100 text-blue-700
+                  {% else %}bg-red-100 text-red-700{% endif %}">
+                  {{ appt.get_status_display }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                {% if appt.status != 'cancelled' %}
+                  <form method="post" action="{% url 'staff_update_status' appt.pk %}" class="flex items-center gap-2">
+                    {% csrf_token %}
+                    <select name="status" class="border border-slate-300 rounded text-xs px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                      {% for val, label in appt.STATUS_CHOICES %}
+                        <option value="{{ val }}" {% if appt.status == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button type="submit" class="text-xs bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded transition-colors">Save</button>
+                  </form>
+                {% else %}
+                  <span class="text-xs text-slate-400">Cancelled</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-16">
+      <p class="text-slate-500">No appointments assigned to you yet.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
